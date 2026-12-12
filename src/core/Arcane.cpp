@@ -14,12 +14,9 @@
 // #include <unordered_map>
 
 
-Arcane::Arcane(){
-    std::random_device rd;
-    _gen.seed(rd());
-    
-    _nodos.reserve(36);
-    initializeNodes();
+void Arcane::build(uint32_t reserved, uint32_t nodosIniciales) {
+    _nodos.reserve(reserved);
+    initializeNodes(nodosIniciales);   // firma actual; el desacople de capacity() corresponde a T-2.3
     connectNodes();
     assign3DPositions();
     assignLevelColors();
@@ -27,18 +24,16 @@ Arcane::Arcane(){
     assignArrowColors();
 }
 
-Arcane::Arcane(uint32_t numNodosParam, uint32_t nodosIniciales) {
-    
-    std::random_device rd;
-    _gen.seed(rd());
-    
-    _nodos.reserve(std::max(36u, numNodosParam)); 
-    initializeNodes(nodosIniciales);
-    connectNodes();
-    assign3DPositions();
-    assignLevelColors();
-    generateArrows();
-    assignArrowColors();
+Arcane::Arcane() : _gen(std::random_device{}()) {
+    build(36, 2);
+}
+
+Arcane::Arcane(uint32_t numNodosParam, uint32_t nodosIniciales) : _gen(std::random_device{}()) {
+    build(std::max(36u, numNodosParam), nodosIniciales);
+}
+
+Arcane::Arcane(uint32_t numNodosParam, uint32_t nodosIniciales, uint32_t seed) : _gen(seed) {
+    build(std::max(36u, numNodosParam), nodosIniciales);
 }
 
 // Arcane::Arcane(const Arcane& other)

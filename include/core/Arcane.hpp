@@ -22,6 +22,7 @@ private:
 public:
     Arcane();                                               // Constructor por defecto
     Arcane(uint32_t numNodos, uint32_t nodosIniciales);     // Constructor por inicializacion
+    Arcane(uint32_t numNodos, uint32_t nodosIniciales, uint32_t seed); // Constructor con semilla (determinismo)
     // Arcane(const Arcane& other);                            // Constructor de copia
     Arcane(Arcane&& other) noexcept;                        // Constructor de movimiento
     
@@ -53,6 +54,7 @@ public:
 private:
     
     // ----- Metodos -----
+    void build(uint32_t reserved, uint32_t nodosIniciales);
     void initializeNodes(uint32_t nodosIniciales = 2);
     bool safeConnection(Node* origen, Node* destino);
     bool forcedConnection(Node* origen, Node* destino);
