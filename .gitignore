@@ -2,3 +2,5 @@
 build
 bin
 imgui.ini
+.env/
+.env/*
