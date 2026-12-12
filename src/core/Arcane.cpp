@@ -41,8 +41,8 @@ Arcane::Arcane(uint32_t numNodosParam, uint32_t nodosIniciales, uint32_t seed) :
 // }
 
 Arcane::Arcane(Arcane&& other) noexcept
-: _nodos(std::move(other._nodos)), _flechas(std::move(other._flechas)),      
-_niveles(other._niveles), _gen(std::move(other._gen)) {
+: _nodos(std::move(other._nodos)), _flechas(std::move(other._flechas)),
+_niveles(other._niveles), _gen(other._gen) {
     other._niveles = 0;
 }
 
@@ -51,7 +51,7 @@ Arcane& Arcane::operator=(Arcane&& other) noexcept {
         _nodos = std::move(other._nodos);
         _flechas = std::move(other._flechas);
         _niveles = other._niveles;
-        _gen = std::move(other._gen);
+        _gen = other._gen;
         other._niveles = 0;
     }
     return *this;

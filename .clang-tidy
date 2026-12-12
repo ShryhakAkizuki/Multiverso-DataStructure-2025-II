@@ -1,0 +1,26 @@
+# Configuración de clang-tidy. 
+#
+# Uso:
+#   scripts\lint.bat                       (todos los src/)
+#   clang-tidy -p build src\core\Arcane.cpp
+#
+
+Checks: >
+  -*,
+  bugprone-*,
+  cert-*,
+  clang-analyzer-*,
+  performance-*,
+  misc-unused-*,
+  modernize-avoid-c-style-cast,
+  -modernize-avoid-c-arrays,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  -modernize-avoid-c-style-cast
+
+HeaderFilterRegex: (include|src)/.*\.(hpp|cpp)$
+
+# Warnings-as-errors: desactivado (ver justificación arriba).
+WarningsAsErrors: ''
+
+FormatStyle: file
