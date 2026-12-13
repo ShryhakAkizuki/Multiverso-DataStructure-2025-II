@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required(VERSION 3.10)
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 project(Multiverso CXX)
 
@@ -8,6 +8,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(EXECUTABLE_OUTPUT_PATH ${PROJECT_SOURCE_DIR}/bin)
+
+# ----- Opcion de pruebas -----
+option(MULTIVERSO_TESTS "Compilar tests unitarios del nucleo" OFF)
 
 # --- Limpieza automática de build antes de compilar ---
 add_custom_target(clean_all
@@ -96,6 +99,40 @@ target_link_libraries(${PROJECT_NAME} PRIVATE glfw glad)
 # --- Include path ---
 target_include_directories(${PROJECT_NAME} PRIVATE ${PROJECT_SOURCE_DIR}/include)
 
+# --- Tests unitarios del núcleo ---
+if(MULTIVERSO_TESTS)
+    enable_testing()
+
+    include(FetchContent)
+    FetchContent_Declare(
+        Catch2
+        GIT_REPOSITORY https://github.com/catchorg/Catch2.git
+        GIT_TAG v3.7.1
+    )
+    set(FEATTEST OFF CACHE BOOL "" FORCE)
+    FetchContent_MakeAvailable(Catch2)
+
+    add_executable(unit_tests tests/test_arcane.cpp)
+    target_sources(unit_tests PRIVATE
+        src/core/Arcane.cpp
+        src/core/Arrow.cpp
+    )
+    target_include_directories(unit_tests PRIVATE
+        ${PROJECT_SOURCE_DIR}/include
+        ${glm_SOURCE_DIR}
+    )
+    target_link_libraries(unit_tests PRIVATE Catch2::Catch2WithMain glm::glm)
+
+    list(APPEND CMAKE_MODULE_PATH ${Catch2_SOURCE_DIR}/extras)
+    include(Catch)
+    catch_discover_tests(unit_tests
+        DISCOVERY_TIMEOUT 30
+        DISCOVERY_MODE PRE_TEST
+        PROPERTIES LABELS "unit"
+    )
+endif()
+
 # --- Mensaje de estado ---
 message(STATUS "Configuración lista: OpenGL + GLFW + GLAD + GLM")
 message(STATUS "Ejecutable se generará en: ${EXECUTABLE_OUTPUT_PATH}")
+message(STATUS "Tests unitarios: ${MULTIVERSO_TESTS}")

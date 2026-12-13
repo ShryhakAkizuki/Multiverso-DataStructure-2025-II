@@ -20,21 +20,20 @@ private:
 
 
 public:
-    Arcane();                                               // Constructor por defecto
-    Arcane(uint32_t numNodos, uint32_t nodosIniciales);     // Constructor por inicializacion
-    Arcane(uint32_t numNodos, uint32_t nodosIniciales, uint32_t seed); // Constructor con semilla (determinismo)
-    // Arcane(const Arcane& other);                            // Constructor de copia
-    Arcane(Arcane&& other) noexcept;                        // Constructor de movimiento
-    
+    Arcane();
+    Arcane(uint32_t numNodos, uint32_t nodosIniciales);
+    Arcane(uint32_t numNodos, uint32_t nodosIniciales, uint32_t seed);
+    Arcane(Arcane&& other) noexcept;
+
     // ----- Destructor -----
     ~Arcane() = default;
-    
+
     // ----- Operadores -----
     //Arcane& operator=(const Arcane&);
     Arcane& operator=(Arcane&& other) noexcept;
 
     // ----- Metodos -----
-    
+
     // Retorno
     uint32_t getNumLevels() const noexcept { return _niveles + 1; }
     uint32_t getNumNodes() const noexcept { return _nodos.size(); }
@@ -50,14 +49,23 @@ public:
     DynamicArray<glm::vec3> getNodeColors() const;
     DynamicArray<glm::mat4> getArrowTransforms() const;
     DynamicArray<glm::vec3> getArrowColors() const;
-    
+
 private:
-    
+
     // ----- Metodos -----
     void build(uint32_t reserved, uint32_t nodosIniciales);
     void initializeNodes(uint32_t nodosIniciales = 2);
     bool safeConnection(Node* origen, Node* destino);
     bool forcedConnection(Node* origen, Node* destino);
+
+    // Generacion de conexiones 
+    void groupNodesByLevel(DynamicArray<DynamicArray<Node*>>& nodesByLevel);
+    void connectPlannedPhase(DynamicArray<DynamicArray<Node*>>& nodesByLevel);
+    void guaranteeMinConnectivity(DynamicArray<DynamicArray<Node*>>& nodesByLevel);
+    void reinforceLastLevel(DynamicArray<DynamicArray<Node*>>& nodesByLevel);
+    uint32_t pickTargetLevel(uint32_t level, std::mt19937& gen) const;
+    Node* pickTargetNode(const DynamicArray<Node*>& candidates, std::mt19937& gen) const;
+
     void connectNodes();
     void assign3DPositions();
     void assignLevelColors();
