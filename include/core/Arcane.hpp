@@ -29,7 +29,8 @@ public:
     ~Arcane() = default;
 
     // ----- Operadores -----
-    //Arcane& operator=(const Arcane&);
+    Arcane(const Arcane&)            = delete;
+    Arcane& operator=(const Arcane&) = delete;
     Arcane& operator=(Arcane&& other) noexcept;
 
     // ----- Metodos -----

@@ -2,6 +2,7 @@
 #include "graphics/ShaderManager.hpp"
 #include "graphics/Geometry.hpp"
 #include "core/Arcane.hpp"
+#include "core/Constants.hpp"
 #include <glm/gtc/type_ptr.hpp>
 #include <iostream>
 
@@ -232,7 +233,8 @@ void Renderer::cleanup() {
 }
 
 glm::mat4 Renderer::calculateProjection(float aspectRatio) noexcept {
-    return glm::perspective(glm::radians(45.0f), aspectRatio, 0.1f, 100.0f);
+    return glm::perspective(glm::radians(app::kFovDegrees), aspectRatio,
+                            app::kNearPlane, app::kFarPlane);
 }
 
 void Renderer::MeshBuffers::cleanup() noexcept {

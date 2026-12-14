@@ -1,8 +1,10 @@
 #pragma once
 #include <numbers>
-#include <algorithm> 
+#include <algorithm>
 
 #include <glm/glm.hpp>                  // Para glm::vec3, glm::mat4
+
+#include "core/Constants.hpp"           // Constantes centralizadas
 
 class Node; // Forward declaration
 
@@ -32,5 +34,6 @@ public:
     Arrow& operator=(Arrow&& other) noexcept = default;                                             // Asignacion por movimiento
 
     // ----- Metodos -----
-    void updateTransform(float sphereRadius = 0.2f, float thickness = 1.0f);
+    void updateTransform(float sphereRadius = app::kSphereRadius,
+                         float thickness    = app::kArrowThickness);
 };

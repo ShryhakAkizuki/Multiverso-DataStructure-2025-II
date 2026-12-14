@@ -113,9 +113,9 @@ int main() {
             std::cout << "Buscando camino entre " << node1 << " y " << node2 << std::endl;
             auto path = arcane.findPath(node1, node2);
             if (!path.empty()) {
-                std::cout << "Camino encontrado con " << path.size() << " 5 nodos" << std::endl;
+                std::cout << "Camino encontrado con " << path.size() << " nodos" << std::endl;
             } else {
-                std::cout << "No se encontro camino" << std::endl;
+                std::cout << "No se encontró camino" << std::endl;
             }
             arcane.highlightPath(path);
         }

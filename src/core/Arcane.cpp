@@ -1,4 +1,5 @@
 #include "core/Arcane.hpp"
+#include "core/Constants.hpp"
 #include "utils/MathUtils.hpp"
 
 #include <iostream>
@@ -85,7 +86,7 @@ void Arcane::initializeNodes(uint32_t nodosIniciales) {
     if (nodosIniciales < 2) nodosIniciales = 2;
     
     uint32_t limite = nodosIniciales, acumulado = limite;
-    std::uniform_int_distribution<uint32_t> distConn(2, 6);
+    std::uniform_int_distribution<uint32_t> distConn(2, app::kMaxConnections);
     
     _niveles = 0;
     _nodos.clear();
@@ -136,7 +137,7 @@ bool Arcane::safeConnection(Node* origen, Node* destino) {
 bool Arcane::forcedConnection(Node* origen, Node* destino) {
     if (!origen || !destino || origen == destino) return false;
 
-    const uint8_t MAX_CONN = 6;
+    const uint8_t MAX_CONN = app::kMaxConnections;
 
     if (origen->_conexiones < MAX_CONN && origen->_output.full()) {
         uint32_t nuevaCapacidad = origen->_output.capacity() + 1;

@@ -4,3 +4,4 @@ bin
 imgui.ini
 .env/
 .env/*
+*.log

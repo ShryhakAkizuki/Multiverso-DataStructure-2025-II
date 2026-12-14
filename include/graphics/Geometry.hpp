@@ -3,12 +3,14 @@
 #include <glm/glm.hpp>
 #include <numbers>
 
+#include "core/Constants.hpp"           // Constantes centralizadas
+
 class Geometry {
 public:
     // Esferas
     [[nodiscard]] static std::vector<float> generateSphereVertices(
-        float radius = 0.2f, 
-        unsigned int stacks = 16, 
+        float radius = app::kSphereRadius,
+        unsigned int stacks = 16,
         unsigned int sectors = 32);
     
     [[nodiscard]] static std::vector<unsigned int> generateSphereIndices(
