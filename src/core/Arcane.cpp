@@ -9,7 +9,7 @@
 
 void Arcane::build(uint32_t reserved, uint32_t nodosIniciales) {
     _nodos.reserve(reserved);
-    initializeNodes(nodosIniciales);
+    initializeNodes(reserved, nodosIniciales);
     connectNodes();
     assign3DPositions();
     assignLevelColors();
@@ -82,35 +82,37 @@ DynamicArray<glm::vec3> Arcane::getArrowColors() const {
     return colors;
 }
 
-void Arcane::initializeNodes(uint32_t nodosIniciales) {
+void Arcane::initializeNodes(uint32_t totalNodes, uint32_t nodosIniciales) {
     if (nodosIniciales < 2) nodosIniciales = 2;
-    
-    uint32_t limite = nodosIniciales, acumulado = limite;
-    std::uniform_int_distribution<uint32_t> distConn(2, app::kMaxConnections);
-    
+
     _niveles = 0;
     _nodos.clear();
 
+    uint32_t levelSize  = nodosIniciales;
+    uint32_t levelStart = levelSize;
+
+    std::uniform_int_distribution<uint32_t> distConn(2, app::kMaxConnections);
+
     // ----- ASIGNAR NIVELES A LOS NODOS -----
-    for (uint32_t i = 0; i < _nodos.capacity(); ++i) {
+    for (uint32_t i = 0; i < totalNodes; ++i) {
         uint32_t nivel = _niveles;
-        
-        if (i >= acumulado - 1 && i < _nodos.capacity() - 1) {
+
+        if (i >= levelStart - 1 && i < totalNodes - 1) {
             ++_niveles;
-            limite *= 2;
-            acumulado += limite;
+            levelSize  *= 2;
+            levelStart += levelSize;
         }
 
         uint32_t conexiones = distConn(_gen);
         uint32_t maxIn = std::max<uint32_t>(1, conexiones - 1);
         std::uniform_int_distribution<uint32_t> distInputs(1, maxIn);
-        uint32_t inputs = distInputs(_gen);
+        uint32_t inputs  = distInputs(_gen);
         uint32_t outputs = conexiones - inputs;
 
-        // Crear nodo directamente con todos los parámetros
-        _nodos.push_back(Node(i, nivel, outputs, inputs));
+        _nodos.push_back(Node(i, nivel,
+                              static_cast<uint8_t>(outputs),
+                              static_cast<uint8_t>(inputs)));
     }
-
 }
 
 bool Arcane::safeConnection(Node* origen, Node* destino) {
@@ -484,42 +486,27 @@ DynamicArray<const Node*> Arcane::findPath(uint32_t idOrigen, uint32_t idDestino
     return path;
 }
 
-DynamicArray<glm::vec3> Arcane::highlightPath(  const DynamicArray<const Node*>& path, 
-                                                glm::vec3 highlightColor) {
-    DynamicArray<glm::vec3> colors;
-    colors.reserve(_flechas.size());
-
-    DynamicArray<glm::vec3> originalColors;
-    originalColors.reserve(_flechas.size());
-    for (const Arrow& arrow : _flechas) {
-        originalColors.push_back(arrow._color);
-    }
-
+void Arcane::applyPathHighlight(const DynamicArray<const Node*>& path,
+                                glm::vec3 highlightColor) {
     assignArrowColors();
 
-    if (path.size() >= 2) {
-        for (uint32_t i = 0; i + 1 < path.size(); ++i) {
-            const Node* from = path[i];
-            const Node* to = path[i + 1];
-            
-            if (!from || !to) continue;
-            
-            for (Arrow& arrow : _flechas) {
-                if (arrow._origen && arrow._destino &&
-                    arrow._origen->_id == from->_id && 
-                    arrow._destino->_id == to->_id) {
-                    
-                    arrow._color = highlightColor;
-                    break;
-                }
+    if (path.size() < 2) return;
+
+    for (uint32_t i = 0; i + 1 < path.size(); ++i) {
+        const Node* from = path[i];
+        const Node* to = path[i + 1];
+
+        if (!from || !to) continue;
+
+        for (Arrow& arrow : _flechas) {
+            if (arrow._origen && arrow._destino &&
+                arrow._origen->_id == from->_id &&
+                arrow._destino->_id == to->_id) {
+
+                arrow._color = highlightColor;
+                break;
             }
         }
     }
-
-    for (const Arrow& arrow : _flechas) {
-        colors.push_back(arrow._color);
-    }
-
-    return colors;
 }
     

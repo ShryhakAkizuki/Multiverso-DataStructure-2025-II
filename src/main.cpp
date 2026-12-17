@@ -117,7 +117,7 @@ int main() {
             } else {
                 std::cout << "No se encontró camino" << std::endl;
             }
-            arcane.highlightPath(path);
+            arcane.applyPathHighlight(path);
         }
         
         // Render

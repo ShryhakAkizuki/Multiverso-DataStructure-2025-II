@@ -42,8 +42,8 @@ public:
 
     // Algoritmos
     DynamicArray<const Node*> findPath(uint32_t idOrigen, uint32_t idDestino) const;
-    DynamicArray<glm::vec3> highlightPath(const DynamicArray<const Node*>& path, 
-                                            glm::vec3 highlightColor = glm::vec3(1.0f));
+    void applyPathHighlight(const DynamicArray<const Node*>& path,
+                            glm::vec3 highlightColor = glm::vec3(1.0f));
 
     // Datos para renderizado
     DynamicArray<glm::vec3> getNodePositions() const;
@@ -55,7 +55,7 @@ private:
 
     // ----- Metodos -----
     void build(uint32_t reserved, uint32_t nodosIniciales);
-    void initializeNodes(uint32_t nodosIniciales = 2);
+    void initializeNodes(uint32_t totalNodes, uint32_t nodosIniciales);
     bool safeConnection(Node* origen, Node* destino);
     bool forcedConnection(Node* origen, Node* destino);
 
