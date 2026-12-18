@@ -1,40 +1,51 @@
 #pragma once
 #include "imgui.h"
-#include <GLFW/glfw3.h> // ¡FALTABA ESTE HEADER!
+#include <GLFW/glfw3.h>
 #include <cstdint>
+#include <functional>
 #include <optional>
-
-class Arcane;
+#include <utility>
+#include <vector>
 
 class GUI {
 public:
+    using Action = std::function<void()>;
+
     void initialize(GLFWwindow* window);
     void beginFrame();
-    void render(Arcane& arcane);
+    void render();
     void endFrame();
     void cleanup();
-    
-    // Getters con C++20
-    [[nodiscard]] std::pair<int, int> getSelectedNodes() const noexcept { 
-        return {selectedNode1, selectedNode2}; 
+
+    void drainActions();
+    [[nodiscard]] bool hasPendingActions() const noexcept { return !pendingActions.empty(); }
+
+    [[nodiscard]] std::pair<int, int> getSelectedNodes() noexcept {
+        return {selectedNode1, selectedNode2};
     }
-    [[nodiscard]] std::optional<std::pair<int, int>> getRegenerationParams() const noexcept {
-        if (regenerateRequested) 
-            return {{newNodeCount, newInitialNodes}};
-        return std::nullopt;
+    [[nodiscard]] std::optional<std::pair<int, int>> consumeRegenerationParams() noexcept {
+        if (!regenerateRequested)
+            return std::nullopt;
+        regenerateRequested = false;
+        return {{newNodeCount, newInitialNodes}};
     }
-    [[nodiscard]] bool isPathFindingRequested() const noexcept { 
-        return pathFindingRequested; 
+    [[nodiscard]] bool consumePathFindingRequest() noexcept {
+        if (!pathFindingRequested)
+            return false;
+        pathFindingRequested = false;
+        return true;
     }
-    
+
+    int  selectedNode1   = 0;
+    int  selectedNode2   = 1;
+    int  newNodeCount    = 36;
+    int  newInitialNodes = 2;
+
 private:
-    int selectedNode1 = 0;
-    int selectedNode2 = 1;
-    bool regenerateRequested = false;
+    std::vector<Action> pendingActions;
+    bool regenerateRequested  = false;
     bool pathFindingRequested = false;
-    int newNodeCount = 36;
-    int newInitialNodes = 2;
-    
+
     void renderNetworkControls();
     void renderPathFindingControls();
 };
