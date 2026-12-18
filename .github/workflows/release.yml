@@ -46,11 +46,7 @@ jobs:
           python-version: '3.x'
 
       - name: Configure CMake (Release)
-        run: |
-          cmake -S . -B build \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DMULTIVERSO_TESTS=OFF \
-            -DMULTIVERSO_ALLOW_CMAKE3=ON
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DMULTIVERSO_TESTS=OFF -DMULTIVERSO_ALLOW_CMAKE3=ON
 
       - name: Build
         run: cmake --build build --config Release -j
@@ -67,7 +63,7 @@ jobs:
       - name: Package (Windows)
         if: runner.os == 'Windows'
         run: |
-          Compress-Archive -Path bin/Release/Multiverso.exe -DestinationPath ${{ matrix.asset_name }}
+          Compress-Archive -Path bin/Multiverso.exe -DestinationPath ${{ matrix.asset_name }}
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

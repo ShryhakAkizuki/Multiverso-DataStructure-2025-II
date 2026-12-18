@@ -33,12 +33,7 @@ jobs:
           python-version: '3.x'
 
       - name: Configure CMake con cobertura
-        run: |
-          cmake -S . -B build \
-            -DCMAKE_BUILD_TYPE=Debug \
-            -DMULTIVERSO_TESTS=ON \
-            -DMULTIVERSO_ALLOW_CMAKE3=ON \
-            -DCMAKE_CXX_FLAGS="--coverage -g -O0"
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DMULTIVERSO_TESTS=ON -DMULTIVERSO_ALLOW_CMAKE3=ON -DCMAKE_CXX_FLAGS="--coverage -g -O0"
 
       - name: Build
         run: cmake --build build -j

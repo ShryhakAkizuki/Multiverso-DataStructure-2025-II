@@ -55,12 +55,7 @@ jobs:
           python-version: '3.x'
 
       - name: Configure CMake
-        run: |
-          cmake -S . -B build \
-            -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
-            -DMULTIVERSO_TESTS=ON \
-            -DMULTIVERSO_ALLOW_CMAKE3=ON \
-            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -DMULTIVERSO_TESTS=ON -DMULTIVERSO_ALLOW_CMAKE3=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 
       - name: Build
         run: cmake --build build --config ${{ matrix.build_type }} -j

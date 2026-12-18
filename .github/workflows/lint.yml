@@ -33,14 +33,7 @@ jobs:
           python-version: '3.x'
 
       - name: Configure CMake
-        run: |
-          cmake -S . -B build \
-            -DCMAKE_BUILD_TYPE=Debug \
-            -DMULTIVERSO_TESTS=OFF \
-            -DMULTIVERSO_ALLOW_CMAKE3=ON \
-            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
-            -DCMAKE_C_COMPILER=clang \
-            -DCMAKE_CXX_COMPILER=clang++
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DMULTIVERSO_TESTS=OFF -DMULTIVERSO_ALLOW_CMAKE3=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
 
       - name: Run clang-tidy
         run: |
