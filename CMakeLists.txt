@@ -78,9 +78,15 @@ target_link_libraries(Multiverso PRIVATE multiverso_core)
 if(MSVC)
     target_compile_options(multiverso_core PRIVATE /utf-8 /W4)
     target_compile_options(Multiverso          PRIVATE /utf-8 /W4)
+    
+    target_link_options(Multiverso PRIVATE $<$<CONFIG:Release>:/DEBUG:NONE>)
 else()
     target_compile_options(multiverso_core PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(Multiverso          PRIVATE -Wall -Wextra -Wpedantic)
+    
+    if(CMAKE_BUILD_TYPE STREQUAL "Release")
+        target_link_options(Multiverso PRIVATE -s)
+    endif()
 endif()
 
 # ----- Tests unitarios del núcleo -----
@@ -101,6 +107,10 @@ if(MULTIVERSO_TESTS)
         tests/test_arrow.cpp
         tests/test_render_data.cpp
         tests/test_gui.cpp
+        tests/test_dynamic_array.cpp
+        tests/test_math_utils.cpp
+        tests/test_camera.cpp
+        tests/test_geometry.cpp
     )
     target_include_directories(unit_tests PRIVATE
         ${PROJECT_SOURCE_DIR}/include
