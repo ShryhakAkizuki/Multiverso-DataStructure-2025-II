@@ -99,6 +99,7 @@ if(MULTIVERSO_TESTS)
         tests/test_arcane.cpp
         tests/test_core_types.cpp
         tests/test_arrow.cpp
+        tests/test_render_data.cpp
     )
     target_include_directories(unit_tests PRIVATE
         ${PROJECT_SOURCE_DIR}/include

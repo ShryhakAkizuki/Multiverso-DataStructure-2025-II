@@ -6,6 +6,7 @@
 #include <random>
 #include <cstdint>
 #include <memory>
+#include <vector>
 
 #include <glm/glm.hpp>           // Para glm::vec3, glm::mat4
 #include <glm/gtc/constants.hpp> // Para constantes matemáticas
@@ -18,6 +19,7 @@ private:
     uint32_t _niveles = 0;
     std::mt19937 _gen;
 
+    bool _dirty = true;
 
 public:
     Arcane();
@@ -45,11 +47,21 @@ public:
     void applyPathHighlight(const DynamicArray<const Node*>& path,
                             glm::vec3 highlightColor = glm::vec3(1.0f));
 
+    // ----- Estado de datos para renderizado -----
+    bool isDirty() const noexcept { return _dirty; }
+    void clearDirty() noexcept { _dirty = false; }
+
     // Datos para renderizado
-    DynamicArray<glm::vec3> getNodePositions() const;
-    DynamicArray<glm::vec3> getNodeColors() const;
-    DynamicArray<glm::mat4> getArrowTransforms() const;
-    DynamicArray<glm::vec3> getArrowColors() const;
+    void getNodePositions   (std::vector<glm::vec3>& out) const;
+    void getNodeColors      (std::vector<glm::vec3>& out) const;
+    void getArrowTransforms (std::vector<glm::mat4>& out) const;
+    void getArrowColors     (std::vector<glm::vec3>& out) const;
+
+    // Sobrecargas de conveniencia que conservan la API anterior
+    [[nodiscard]] DynamicArray<glm::vec3> getNodePositions() const;
+    [[nodiscard]] DynamicArray<glm::vec3> getNodeColors() const;
+    [[nodiscard]] DynamicArray<glm::mat4> getArrowTransforms() const;
+    [[nodiscard]] DynamicArray<glm::vec3> getArrowColors() const;
 
 private:
 

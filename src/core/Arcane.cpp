@@ -15,6 +15,7 @@ void Arcane::build(uint32_t reserved, uint32_t nodosIniciales) {
     assignLevelColors();
     generateArrows();
     assignArrowColors();
+    _dirty = true;
 }
 
 Arcane::Arcane() : _gen(std::random_device{}()) {
@@ -31,7 +32,7 @@ Arcane::Arcane(uint32_t numNodosParam, uint32_t nodosIniciales, uint32_t seed) :
 
 Arcane::Arcane(Arcane&& other) noexcept
 : _nodos(std::move(other._nodos)), _flechas(std::move(other._flechas)),
-_niveles(other._niveles), _gen(other._gen) {
+_niveles(other._niveles), _gen(other._gen), _dirty(other._dirty) {
     other._niveles = 0;
 }
 
@@ -41,44 +42,79 @@ Arcane& Arcane::operator=(Arcane&& other) noexcept {
         _flechas = std::move(other._flechas);
         _niveles = other._niveles;
         _gen = other._gen;
+        _dirty = other._dirty;
         other._niveles = 0;
     }
     return *this;
 }
 
+// ----- API de relleno -----
+
+void Arcane::getNodePositions(std::vector<glm::vec3>& out) const {
+    out.clear();
+    out.reserve(_nodos.size());
+    for (uint32_t i = 0; i < _nodos.size(); ++i) {
+        out.push_back(_nodos[i]._posicion);
+    }
+}
+
+void Arcane::getNodeColors(std::vector<glm::vec3>& out) const {
+    out.clear();
+    out.reserve(_nodos.size());
+    for (uint32_t i = 0; i < _nodos.size(); ++i) {
+        out.push_back(_nodos[i]._color);
+    }
+}
+
+void Arcane::getArrowTransforms(std::vector<glm::mat4>& out) const {
+    out.clear();
+    out.reserve(_flechas.size());
+    for (uint32_t i = 0; i < _flechas.size(); ++i) {
+        out.push_back(_flechas[i]._transform);
+    }
+}
+
+void Arcane::getArrowColors(std::vector<glm::vec3>& out) const {
+    out.clear();
+    out.reserve(_flechas.size());
+    for (uint32_t i = 0; i < _flechas.size(); ++i) {
+        out.push_back(_flechas[i]._color);
+    }
+}
+
 DynamicArray<glm::vec3> Arcane::getNodePositions() const {
     DynamicArray<glm::vec3> positions;
+    std::vector<glm::vec3> buffer;
+    getNodePositions(buffer);
     positions.reserve(_nodos.size());
-    for (uint32_t i = 0; i < _nodos.size(); ++i) {
-        positions.push_back(_nodos[i]._posicion);
-    }
+    for (uint32_t i = 0; i < _nodos.size(); ++i) positions.push_back(buffer[i]);
     return positions;
 }
 
 DynamicArray<glm::vec3> Arcane::getNodeColors() const {
     DynamicArray<glm::vec3> colors;
+    std::vector<glm::vec3> buffer;
+    getNodeColors(buffer);
     colors.reserve(_nodos.size());
-    for (const auto& nodo : _nodos) {
-        colors.push_back(nodo._color);
-    }
+    for (uint32_t i = 0; i < _nodos.size(); ++i) colors.push_back(buffer[i]);
     return colors;
 }
 
 DynamicArray<glm::mat4> Arcane::getArrowTransforms() const {
     DynamicArray<glm::mat4> transforms;
+    std::vector<glm::mat4> buffer;
+    getArrowTransforms(buffer);
     transforms.reserve(_flechas.size());
-    for (const auto& arrow : _flechas) {
-        transforms.push_back(arrow._transform);
-    }
+    for (uint32_t i = 0; i < _flechas.size(); ++i) transforms.push_back(buffer[i]);
     return transforms;
 }
 
 DynamicArray<glm::vec3> Arcane::getArrowColors() const {
     DynamicArray<glm::vec3> colors;
+    std::vector<glm::vec3> buffer;
+    getArrowColors(buffer);
     colors.reserve(_flechas.size());
-    for (const auto& arrow : _flechas) {
-        colors.push_back(arrow._color);
-    }
+    for (uint32_t i = 0; i < _flechas.size(); ++i) colors.push_back(buffer[i]);
     return colors;
 }
 
@@ -489,6 +525,7 @@ DynamicArray<const Node*> Arcane::findPath(uint32_t idOrigen, uint32_t idDestino
 void Arcane::applyPathHighlight(const DynamicArray<const Node*>& path,
                                 glm::vec3 highlightColor) {
     assignArrowColors();
+    _dirty = true;
 
     if (path.size() < 2) return;
 

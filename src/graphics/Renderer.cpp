@@ -65,6 +65,7 @@ void Renderer::setupSphereBuffers() {
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sphereBuffers.EBO);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, sphereIndices.size() * sizeof(unsigned int),
                  sphereIndices.data(), GL_STATIC_DRAW);
+    sphereIndexCount = static_cast<GLsizei>(sphereIndices.size());
     
     // Atributos de vértice (posición)
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
@@ -105,6 +106,7 @@ void Renderer::setupArrowBuffers() {
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, arrowBuffers.EBO);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, arrowIndices.size() * sizeof(unsigned int),
                  arrowIndices.data(), GL_STATIC_DRAW);
+    arrowIndexCount = static_cast<GLsizei>(arrowIndices.size());
     
     // Atributos de vértice (posición)
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
@@ -130,52 +132,56 @@ void Renderer::setupArrowBuffers() {
 }
 
 void Renderer::updateSphereInstances(const Arcane& arcane) {
-    auto positions = arcane.getNodePositions();
-    auto colors = arcane.getNodeColors();
-    
-    if (!positions.empty()) {
+    arcane.getNodePositions(spherePos);
+    arcane.getNodeColors(sphereCol);
+
+    if (!spherePos.empty()) {
         glBindBuffer(GL_ARRAY_BUFFER, sphereBuffers.instanceVBOs[0]);
-        glBufferData(GL_ARRAY_BUFFER, positions.size() * sizeof(glm::vec3),
-                     positions.data(), GL_DYNAMIC_DRAW);
+        glBufferData(GL_ARRAY_BUFFER, spherePos.size() * sizeof(glm::vec3),
+                     spherePos.data(), GL_DYNAMIC_DRAW);
     }
-    
-    if (!colors.empty()) {
+
+    if (!sphereCol.empty()) {
         glBindBuffer(GL_ARRAY_BUFFER, sphereBuffers.instanceVBOs[1]);
-        glBufferData(GL_ARRAY_BUFFER, colors.size() * sizeof(glm::vec3),
-                     colors.data(), GL_DYNAMIC_DRAW);
+        glBufferData(GL_ARRAY_BUFFER, sphereCol.size() * sizeof(glm::vec3),
+                     sphereCol.data(), GL_DYNAMIC_DRAW);
     }
 }
 
 void Renderer::updateArrowInstances(const Arcane& arcane) {
-    auto transforms = arcane.getArrowTransforms();
-    auto colors = arcane.getArrowColors();
-    
-    if (!transforms.empty()) {
+    arcane.getArrowTransforms(arrowXf);
+    arcane.getArrowColors(arrowCol);
+
+    if (!arrowXf.empty()) {
         glBindBuffer(GL_ARRAY_BUFFER, arrowBuffers.instanceVBOs[0]);
-        glBufferData(GL_ARRAY_BUFFER, transforms.size() * sizeof(glm::mat4),
-                     transforms.data(), GL_DYNAMIC_DRAW);
+        glBufferData(GL_ARRAY_BUFFER, arrowXf.size() * sizeof(glm::mat4),
+                     arrowXf.data(), GL_DYNAMIC_DRAW);
     }
-    
-    if (!colors.empty()) {
+
+    if (!arrowCol.empty()) {
         glBindBuffer(GL_ARRAY_BUFFER, arrowBuffers.instanceVBOs[1]);
-        glBufferData(GL_ARRAY_BUFFER, colors.size() * sizeof(glm::vec3),
-                     colors.data(), GL_DYNAMIC_DRAW);
+        glBufferData(GL_ARRAY_BUFFER, arrowCol.size() * sizeof(glm::vec3),
+                     arrowCol.data(), GL_DYNAMIC_DRAW);
     }
 }
 
-void Renderer::render(const Arcane& arcane) {
+void Renderer::render(Arcane& arcane) {
     // Limpiar buffers
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    
-    // Actualizar datos de instancias
-    updateSphereInstances(arcane);
-    updateArrowInstances(arcane);
-    
-    auto nodePositions = arcane.getNodePositions();
-    auto arrowTransforms = arcane.getArrowTransforms();
-    
+
+    if (arcane.isDirty()) {
+        updateSphereInstances(arcane);
+        updateArrowInstances(arcane);
+        arcane.clearDirty();
+    }
+
+    const GLsizei sphereInstanceCount =
+        static_cast<GLsizei>(arcane.getNumNodes());
+    const GLsizei arrowInstanceCount =
+        static_cast<GLsizei>(arcane.getNumArrows());
+
     // Renderizar flechas si hay datos
-    if (!arrowTransforms.empty()) {
+    if (arrowInstanceCount > 0) {
         shaderManager->useShader("arrow");
         GLuint arrowProgram = shaderManager->getShaderProgram("arrow");
         
@@ -188,16 +194,15 @@ void Renderer::render(const Arcane& arcane) {
         }
         
         glBindVertexArray(arrowBuffers.VAO);
-        auto arrowIndices = Geometry::generateArrowIndices();
-        glDrawElementsInstanced(GL_TRIANGLES, 
-                               static_cast<GLsizei>(arrowIndices.size()),
+        glDrawElementsInstanced(GL_TRIANGLES,
+                               arrowIndexCount,
                                GL_UNSIGNED_INT, 0,
-                               static_cast<GLsizei>(arrowTransforms.size()));
+                               arrowInstanceCount);
         glBindVertexArray(0);
     }
-    
+
     // Renderizar esferas si hay datos
-    if (!nodePositions.empty()) {
+    if (sphereInstanceCount > 0) {
         shaderManager->useShader("sphere");
         GLuint sphereProgram = shaderManager->getShaderProgram("sphere");
         
@@ -208,11 +213,10 @@ void Renderer::render(const Arcane& arcane) {
         }
         
         glBindVertexArray(sphereBuffers.VAO);
-        auto sphereIndices = Geometry::generateSphereIndices();
         glDrawElementsInstanced(GL_TRIANGLES,
-                               static_cast<GLsizei>(sphereIndices.size()),
+                               sphereIndexCount,
                                GL_UNSIGNED_INT, 0,
-                               static_cast<GLsizei>(nodePositions.size()));
+                               sphereInstanceCount);
         glBindVertexArray(0);
     }
     
@@ -226,7 +230,9 @@ void Renderer::render(const Arcane& arcane) {
 void Renderer::cleanup() {
     sphereBuffers.cleanup();
     arrowBuffers.cleanup();
-    
+    sphereIndexCount = 0;
+    arrowIndexCount  = 0;
+
     if (shaderManager) {
         shaderManager->cleanup();
     }

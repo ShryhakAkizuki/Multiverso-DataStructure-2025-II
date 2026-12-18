@@ -60,7 +60,20 @@ int main() {
         glfwTerminate();
         return -1;
     }
-    
+
+    // Viewport inicial + resize
+    {
+        int fbWidth = 0, fbHeight = 0;
+        glfwGetFramebufferSize(window, &fbWidth, &fbHeight);
+        glViewport(0, 0, fbWidth, fbHeight);
+
+        glfwSetFramebufferSizeCallback(window, [](GLFWwindow*, int width, int height) {
+            if (width > 0 && height > 0) {
+                glViewport(0, 0, width, height);
+            }
+        });
+    }
+
     std::cout << "OpenGL version: " << glGetString(GL_VERSION) << std::endl;
     
     // Inicializar componentes
@@ -131,6 +144,6 @@ int main() {
     renderer.cleanup();
     gui.cleanup();
     glfwTerminate();
-    
+
     return 0;
 }

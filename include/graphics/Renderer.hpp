@@ -16,7 +16,7 @@ public:
     ~Renderer();
     
     bool initialize(GLFWwindow* window);
-    void render(const Arcane& arcane);
+    void render(Arcane& arcane);
     void cleanup();
     
     void setViewMatrix(const glm::mat4& view) noexcept { this->view = view; }
@@ -39,7 +39,16 @@ private:
     
     MeshBuffers sphereBuffers;
     MeshBuffers arrowBuffers;
-    
+
+    GLsizei sphereIndexCount = 0;
+    GLsizei arrowIndexCount  = 0;
+
+    // Buffers persistentes de instancia
+    std::vector<glm::vec3> spherePos;
+    std::vector<glm::vec3> sphereCol;
+    std::vector<glm::mat4> arrowXf;
+    std::vector<glm::vec3> arrowCol;
+
     void setupSphereBuffers();
     void setupArrowBuffers();
     void updateSphereInstances(const Arcane& arcane);
