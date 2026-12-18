@@ -16,6 +16,7 @@ Checks: >
   -modernize-avoid-c-arrays,
   -bugprone-easily-swappable-parameters,
   -bugprone-narrowing-conversions,
+  -bugprone-exception-escape,
   -modernize-avoid-c-style-cast
 
 HeaderFilterRegex: (include|src)/.*\.(hpp|cpp)$

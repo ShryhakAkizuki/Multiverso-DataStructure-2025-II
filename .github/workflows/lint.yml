@@ -38,6 +38,8 @@ jobs:
       - name: Run clang-tidy
         run: |
           clang-tidy -p build \
+            --header-filter='(include|src)/.*\.(hpp|cpp)$' \
+            --warnings-as-errors='bugprone-*,cert-*' \
             src/core/Arcane.cpp \
             src/core/Arrow.cpp \
             src/graphics/Geometry.cpp \
@@ -45,8 +47,7 @@ jobs:
             src/graphics/ShaderManager.cpp \
             src/ui/GUI.cpp \
             src/utils/Camera.cpp \
-            src/main.cpp \
-            --warnings-as-errors='bugprone-*,cert-*'
+            src/main.cpp
 
       - name: Run cppcheck
         run: |

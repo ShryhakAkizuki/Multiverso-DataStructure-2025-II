@@ -74,4 +74,4 @@ jobs:
         if: runner.os == 'Windows' && matrix.build_type == 'Debug'
         continue-on-error: true
         run: |
-          .\bin\Multiverso.exe --smoke-test --max-frames 120
+          .\bin\Debug\Multiverso.exe --smoke-test --max-frames 120

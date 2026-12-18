@@ -8,6 +8,7 @@
 #include <memory>
 #include <string>
 #include <cstring>
+#include <cstdlib>
 
 struct InputState {
     double mouseX = 0.0, mouseY = 0.0;
@@ -63,7 +64,12 @@ struct SmokeTestConfig {
         if (arg == "--smoke-test") {
             cfg.enabled = true;
         } else if (arg == "--max-frames" && i + 1 < argc) {
-            cfg.maxFrames = std::atoi(argv[++i]);
+            const char* begin = argv[++i];
+            char* end = nullptr;
+            const long parsed = std::strtol(begin, &end, 10);
+            if (end != begin && *end == '\0' && parsed > 0) {
+                cfg.maxFrames = static_cast<int>(parsed);
+            }
             if (cfg.maxFrames < 1) cfg.maxFrames = 1;
         }
     }

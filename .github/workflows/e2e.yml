@@ -72,4 +72,4 @@ jobs:
 
       - name: E2E Smoke Test (Windows)
         run: |
-          .\bin\Multiverso.exe --smoke-test --max-frames 120
+          .\bin\Release\Multiverso.exe --smoke-test --max-frames 120

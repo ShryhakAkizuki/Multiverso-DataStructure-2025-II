@@ -63,7 +63,9 @@ jobs:
       - name: Package (Windows)
         if: runner.os == 'Windows'
         run: |
-          Compress-Archive -Path bin/Multiverso.exe -DestinationPath ${{ matrix.asset_name }}
+          # Con el generador Visual Studio, CMAKE_RUNTIME_OUTPUT_DIRECTORY no se
+          # aplica directo: el exe sale en bin/<Config>/Multiverso.exe.
+          Compress-Archive -Path bin/Release/Multiverso.exe -DestinationPath ${{ matrix.asset_name }}
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
