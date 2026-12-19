@@ -48,6 +48,8 @@ void Arrow::updateTransform(float sphereRadius, float thickness){
         glm::mat4 rotation = glm::mat4(1.0f);
         if (glm::length(axis) > 1e-6f) {
             rotation = glm::rotate(glm::mat4(1.0f), rotationAngle, glm::normalize(axis));
+        } else if (dotProduct < 0.0f) {
+            rotation = glm::rotate(glm::mat4(1.0f), glm::pi<float>(), glm::vec3(1.0f, 0.0f, 0.0f));
         }
         
         const glm::mat4 scale = glm::scale(glm::mat4(1.0f), 

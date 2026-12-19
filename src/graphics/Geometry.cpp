@@ -1,10 +1,11 @@
-#include "Geometry.hpp"
+#include "graphics/Geometry.hpp"
 #include <numbers>
 #include <algorithm>
 
 std::vector<float> Geometry::generateSphereVertices(float radius, unsigned int stacks, unsigned int sectors) {
     std::vector<float> vertices;
-    vertices.reserve((stacks + 1) * (sectors + 1) * 3);
+    vertices.reserve(static_cast<std::vector<float>::size_type>(stacks + 1) *
+                     (sectors + 1) * 3);
     
     for (unsigned int i = 0; i <= stacks; ++i) {
         float stackAngle = std::numbers::pi_v<float> / 2.0f - i * std::numbers::pi_v<float> / stacks;
@@ -23,7 +24,8 @@ std::vector<float> Geometry::generateSphereVertices(float radius, unsigned int s
 
 std::vector<unsigned int> Geometry::generateSphereIndices(unsigned int stacks, unsigned int sectors) {
     std::vector<unsigned int> indices;
-    indices.reserve(stacks * sectors * 6);
+    indices.reserve(static_cast<std::vector<unsigned int>::size_type>(stacks) *
+                    sectors * 6);
     
     for (unsigned int i = 0; i < stacks; ++i) {
         unsigned int k1 = i * (sectors + 1);

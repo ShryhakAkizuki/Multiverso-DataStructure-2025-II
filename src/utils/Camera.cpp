@@ -1,4 +1,4 @@
-#include "Camera.hpp"
+#include "utils/Camera.hpp"
 #include <glm/gtc/matrix_transform.hpp>
 
 void Camera::handleMouseMovement(double xpos, double ypos, bool mousePressed) noexcept {

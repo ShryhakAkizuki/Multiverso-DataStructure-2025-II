@@ -1,4 +1,4 @@
-#include "ShaderManager.hpp"
+#include "graphics/ShaderManager.hpp"
 #include <iostream>
 
 ShaderManager::ShaderResult ShaderManager::loadShaderProgram(
@@ -82,7 +82,9 @@ void ShaderManager::useShader(std::string_view name) const {
 
 void ShaderManager::cleanup() {
     for (auto& [name, program] : shaderPrograms) {
-        glDeleteProgram(program);
+        if (program) {
+            glDeleteProgram(program);
+        }
     }
     shaderPrograms.clear();
 }
