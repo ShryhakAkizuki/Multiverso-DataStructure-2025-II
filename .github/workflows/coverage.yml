@@ -47,7 +47,7 @@ jobs:
           # que no estan en la ruta esperada; se ignoran y se filtran despues.
           lcov --directory build --capture --output-file coverage.info \
             --ignore-errors source,inconsistent,empty
-          lcov --remove coverage.info '/usr/*' '*/build/_deps/*' '*/_deps/*' --output-file coverage.info
+          lcov --remove coverage.info '/usr/*' '*/build/_deps/*' --output-file coverage.info
           lcov --list coverage.info
 
       - name: Upload coverage to Codecov

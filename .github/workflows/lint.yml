@@ -35,10 +35,15 @@ jobs:
       - name: Configure CMake
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DMULTIVERSO_TESTS=OFF -DMULTIVERSO_ALLOW_CMAKE3=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
 
+      # GLAD genera glad/glad.h en tiempo de build (add_custom_command); sin este
+      # paso el header no existe y clang-tidy reporta 'glad/glad.h file not found'.
+      - name: Generate GLAD headers
+        run: cmake --build build --target glad
+
       - name: Run clang-tidy
         run: |
           clang-tidy -p build \
-            --header-filter='(include|src)/.*\.(hpp|cpp)$' \
+            --header-filter='(^|/)(include|src)/.*\.(hpp|cpp)$' \
             --warnings-as-errors='bugprone-*,cert-*' \
             src/core/Arcane.cpp \
             src/core/Arrow.cpp \

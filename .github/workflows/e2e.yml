@@ -48,28 +48,7 @@ jobs:
           xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe \
             ./bin/Multiverso --smoke-test --max-frames 120
 
-  e2e-windows:
-    runs-on: windows-latest
-    continue-on-error: true
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
-
-      - name: Configure CMake
-        run: |
-          cmake -S . -B build `
-            -DCMAKE_BUILD_TYPE=Release `
-            -DMULTIVERSO_TESTS=OFF `
-            -DMULTIVERSO_ALLOW_CMAKE3=ON
-
-      - name: Build
-        run: cmake --build build --config Release -j
-
-      - name: E2E Smoke Test (Windows)
-        run: |
-          .\bin\Release\Multiverso.exe --smoke-test --max-frames 120
+      # Nota: el E2E en Windows se omitio deliberadamente. Los runners de GitHub
+      # son headless (sin driver GL 3.3), asi que GLFW no puede crear la ventana.
+      # El E2E queda cubierto por e2e-linux (Xvfb + llvmpipe, render por software).
+      # Ver deuda aceptada en .env/PLAN_REMEDIACION.md, seccion 6.
